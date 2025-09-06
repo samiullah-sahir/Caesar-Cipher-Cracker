@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Caesar Cracker — Samiullah Sahir (IT)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              dark: "#0b1220",
+              "dark-card": "rgba(255, 255, 255, 0.06)",
+              "dark-card-2": "rgba(255, 255, 255, 0.12)",
+              "dark-text": "#e6eefc",
+              "dark-muted": "#a9b7d0",
+              "dark-accent": "#7cc4ff",
+              "dark-accent-2": "#b388ff",
+              "dark-ok": "#7dffa7",
+              "dark-border": "rgba(255, 255, 255, 0.15)",
+            },
+            backgroundImage: {
+              "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+              "gradient-conic": "conic-gradient(var(--tw-gradient-stops))",
+            },
+            animation: {
+              "fade-in": "fadeIn 0.3s ease-in-out",
+              "slide-up": "slideUp 0.3s ease-out",
+            },
+            keyframes: {
+              fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+              slideUp: {
+                "0%": { transform: "translateY(10px)", opacity: "0" },
+                "100%": { transform: "translateY(0)", opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style type="text/tailwindcss">
+      body {
+        background: linear-gradient(
+          135deg,
+          #111827 0%,
+          #1e293b 50%,
+          #111827 100%
+        );
+        min-height: 100vh;
+        color: #f3f4f6;
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system,
+          sans-serif;
+        margin: 0;
+        padding: 0;
+      }
+      ::-webkit-scrollbar {
+        width: 0.5rem;
+        height: 0.5rem;
+      }
+      ::-webkit-scrollbar-track {
+        background-color: rgba(31, 41, 55, 0.5);
+        border-radius: 9999px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: rgba(79, 70, 229, 0.5);
+        border-radius: 9999px;
+        transition: background-color 200ms ease;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(99, 102, 241, 0.7);
+      }
+
+      .card {
+        padding: 1.5rem;
+        background-color: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(0.5rem);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .btn-primary {
+        padding: 0.625rem 1rem;
+        background-color: #2563eb;
+        color: white;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .btn-primary:hover {
+        background-color: #1d4ed8;
+        transform: translateY(-0.125rem);
+      }
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-secondary {
+        padding: 0.625rem 1rem;
+        background-color: rgba(31, 41, 55, 0.5);
+        color: #e5e7eb;
+        border: 1px solid rgba(55, 65, 81, 0.5);
+        font-weight: 500;
+        border-radius: 0.5rem;
+        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .btn-secondary:hover {
+        background-color: rgba(31, 41, 55, 0.7);
+        border-color: rgba(75, 85, 99, 0.7);
+      }
+
+      .input-field {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        background-color: rgba(31, 41, 55, 0.3);
+        border: 1px solid rgba(55, 65, 81, 0.5);
+        border-radius: 0.5rem;
+        color: #e5e7eb;
+        font-size: 1rem;
+        line-height: 1.5rem;
+        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .input-field::placeholder {
+        color: #a1a1aa;
+      }
+      .input-field:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.5);
+        border-color: transparent;
+      }
+
+      .shift-pill {
+        padding: 0.25rem 0.75rem;
+        background: linear-gradient(to right, #34d399, #2dd4bf);
+        color: #111827;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 9999px;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.1),
+          0 2px 4px -1px rgba(16, 185, 129, 0.06);
+      }
+
+      .result-item {
+        background-color: rgba(31, 41, 55, 0.3);
+        border: 1px solid rgba(55, 65, 81, 0.5);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .result-item:hover {
+        background-color: rgba(31, 41, 55, 0.5);
+        border-color: rgba(75, 85, 99, 0.5);
+      }
+
+      .copy-btn {
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+        background-color: rgba(31, 41, 55, 0.5);
+        border: 1px solid rgba(55, 65, 81, 0.5);
+        border-radius: 0.5rem;
+        color: #d1d5db;
+        transition: color 200ms, background-color 200ms;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+      .copy-btn:hover {
+        background-color: rgba(55, 65, 81, 0.7);
+        color: white;
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900"
+  >
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 max-w-7xl">
+      <!-- Header -->
+      <header
+        class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8"
+      >
+        <div>
+          <h1
+            class="text-3xl md:text-4xl font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent"
+          >
+            Caesar Cipher Cracker
+          </h1>
+          <p class="text-sm text-gray-400 mt-1">
+            Decrypt Caesar cipher messages with ease
+          </p>
+        </div>
+        <a href="https://wa.me/93776622043" target="_blank" rel="noopener">
+          <div
+            class="px-4 py-2 bg-gray-800/50 border border-gray-700/50 rounded-full text-sm text-gray-300"
+          >
+            <span class="font-medium">Samiullah Sahir</span> •
+            <span class="text-indigo-300">IT Department</span>
+          </div>
+        </a>
+      </header>
+
+      <!-- Main Content -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Input Card -->
+        <section class="card">
+          <div class="p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-100">
+              <i class="fas fa-lock-open text-indigo-400 mr-2"></i>Decrypt
+              Message
+            </h2>
+
+            <div class="space-y-4">
+              <div>
+                <label
+                  for="cipher"
+                  class="block text-sm font-medium text-gray-300 mb-2"
+                >
+                  Encrypted Message (Caesar Cipher)
+                </label>
+                <textarea
+                  id="cipher"
+                  class="input-field min-h-[140px]"
+                  placeholder="Type or paste your cipher text here... e.g., 'GUR DHVPX OEBJA SBK WHZCF BIRE GUR YNML QBT'"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button id="crackBtn" class="btn-primary flex-1 min-w-[120px]">
+                  <i class="fas fa-unlock-alt"></i> Crack Code
+                </button>
+                <button id="sampleBtn" class="btn-secondary">
+                  <i class="fas fa-lightbulb"></i> Sample
+                </button>
+                <button id="clearBtn" class="btn-secondary">
+                  <i class="fas fa-broom"></i> Clear
+                </button>
+              </div>
+
+              <div class="flex items-center pt-2">
+                <input
+                  type="checkbox"
+                  id="keepCase"
+                  class="h-4 w-4 rounded border-gray-600 bg-gray-700 text-indigo-500 focus:ring-indigo-500"
+                  checked
+                />
+                <label for="keepCase" class="ml-2 text-sm text-gray-300">
+                  Keep original casing & punctuation
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Results Card -->
+        <section class="card h-full">
+          <div class="p-6">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-xl font-semibold text-gray-100">
+                <i class="fas fa-list-ol text-indigo-400 mr-2"></i>Results
+                <span class="text-sm font-normal text-gray-400"
+                  >(all 26 shifts)</span
+                >
+              </h2>
+              <div
+                id="summary"
+                class="text-sm text-gray-400 bg-gray-800/50 px-3 py-1 rounded-full"
+              >
+                No input yet
+              </div>
+            </div>
+
+            <!-- Manual apply shift tool
+            <div class="flex items-center gap-2 mb-4">
+              <input id="manualShift" type="number" min="0" max="25"
+                     class="w-28 input-field" placeholder="Shift 0–25" />
+              <button id="applyShiftBtn" class="btn-secondary">
+                <i class="fas fa-bolt"></i> Apply Decrypt Shift
+              </button>
+              <div class="text-xs text-gray-400">
+                Tip: Inverse to return to the previous text is <code>(26 − k) % 26</code>.
+              </div>
+            </div> -->
+
+            <div
+              id="list"
+              class="space-y-3 max-h-[500px] overflow-y-auto pr-2 -mr-2"
+            >
+              <!-- Results inserted here -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-12 text-center text-sm text-gray-500">
+        <div
+          class="inline-flex flex-col uppercase sm:flex-row items-center gap-1 sm:gap-2 bg-gray-900/50 border border-gray-800/50 rounded-lg px-6 py-3"
+        >
+          <span
+            >University:
+            <span
+              class="bg-gray-800/70 px-2 py-0.5 rounded text-indigo-300 font-medium"
+              >Kabul Education University</span
+            ></span
+          >
+          <span class="hidden sm:inline">•</span>
+          <span
+            >Lecturer:
+            <span
+              class="bg-gray-800/70 px-2 py-0.5 rounded text-indigo-300 font-medium"
+              >Mr. Kabir Ahmadi</span
+            ></span
+          >
+          <span class="hidden sm:inline">•</span>
+          <span
+            >Subject:
+            <code
+              class="bg-gray-800/70 px-2 py-0.5 rounded text-indigo-300 font-medium"
+              >Information Security</code
+            ></span
+          >
+          <span class="hidden sm:inline">•</span>
+          <span
+            >Assignment:
+            <code
+              class="bg-gray-800/70 px-2 py-0.5 rounded text-indigo-300 font-medium"
+              >Caesar Cracker</code
+            ></span
+          >
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      // --- Scoring helpers (for ranking) ---
+      const EN_FREQ = {
+        E: 12.7,
+        T: 9.06,
+        A: 8.17,
+        O: 7.51,
+        I: 6.97,
+        N: 6.75,
+        S: 6.33,
+        H: 6.09,
+        R: 5.99,
+        D: 4.25,
+        L: 4.03,
+        C: 2.78,
+        U: 2.76,
+        M: 2.41,
+        W: 2.36,
+        F: 2.23,
+        G: 2.02,
+        Y: 1.97,
+        P: 1.93,
+        B: 1.49,
+        V: 0.98,
+        K: 0.77,
+        J: 0.15,
+        X: 0.15,
+        Q: 0.1,
+        Z: 0.07,
+      };
+      const COMMON_WORDS = [
+        "THE",
+        "AND",
+        "TO",
+        "OF",
+        "IN",
+        "THAT",
+        "IS",
+        "YOU",
+        "FOR",
+        "WITH",
+        "AS",
+        "THIS",
+        "BE",
+        "ARE",
+      ];
+
+      function decryptCaesar(text, shift, keepCase = true) {
+        const A = "A".charCodeAt(0),
+          Z = "Z".charCodeAt(0);
+        const a = "a".charCodeAt(0),
+          z = "z".charCodeAt(0);
+        return Array.from(text)
+          .map((ch) => {
+            const code = ch.charCodeAt(0);
+            if (code >= A && code <= Z) {
+              const idx = code - A;
+              const n = (idx - shift + 26) % 26;
+              return String.fromCharCode(A + n);
+            } else if (code >= a && code <= z) {
+              const idx = code - a;
+              const n = (idx - shift + 26) % 26;
+              return keepCase
+                ? String.fromCharCode(a + n)
+                : String.fromCharCode(A + n);
+            } else {
+              return ch;
+            }
+          })
+          .join("");
+      }
+
+      function scoreEnglish(s) {
+        let freqScore = 0;
+        const counts = {};
+        const only = s.toUpperCase().replace(/[^A-Z]/g, "");
+        for (const ch of only) {
+          counts[ch] = (counts[ch] || 0) + 1;
+        }
+        const total = only.length || 1;
+        for (const [ch, cnt] of Object.entries(counts)) {
+          const pct = (cnt / total) * 100;
+          const target = EN_FREQ[ch] || 0;
+          freqScore += Math.max(0, 10 - Math.abs(pct - target));
+        }
+        let wordBonus = 0;
+        const upper = s.toUpperCase();
+        for (const w of COMMON_WORDS) {
+          const re = new RegExp(`\\b${w}\\b`, "g");
+          const hits = (upper.match(re) || []).length;
+          if (hits) wordBonus += 6 * hits;
+        }
+        const spaceRatio = (s.match(/\s/g) || []).length / (s.length || 1);
+        const puncPenalty = Math.abs(spaceRatio - 0.16) * 20;
+        const punctScore = Math.max(0, 8 - puncPenalty);
+        return freqScore + wordBonus + punctScore;
+      }
+
+      function crackAll(text, keepCase = true) {
+        const results = [];
+        for (let shift = 0; shift < 26; shift++) {
+          const out = decryptCaesar(text, shift, keepCase);
+          const score = scoreEnglish(out);
+          results.push({ shift, text: out, score });
+        }
+        results.sort((a, b) => b.score - a.score);
+        return results;
+      }
+
+      // --- UI elements ---
+      const $cipher = document.getElementById("cipher");
+      const $crack = document.getElementById("crackBtn");
+      const $sample = document.getElementById("sampleBtn");
+      const $clear = document.getElementById("clearBtn");
+      const $keepCase = document.getElementById("keepCase");
+      const $list = document.getElementById("list");
+      const $summary = document.getElementById("summary");
+
+      const $manualShift = document.getElementById("manualShift");
+      // const $applyShift = document.getElementById("applyShiftBtn");
+
+      function render(results) {
+        $list.innerHTML = "";
+        if (!results.length) {
+          $summary.innerHTML =
+            '<span class="text-gray-400">No input yet</span>';
+          return;
+        }
+
+        const bestScore = results[0].score;
+        const topShifts = results
+          .filter((r) => r.score > bestScore * 0.8)
+          .sort((a, b) => a.shift - b.shift);
+        $summary.innerHTML = `
+          <span class="text-green-400 font-medium">${
+            topShifts.length
+          } possible shift${topShifts.length === 1 ? "" : "s"} found</span>
+          <span class="text-gray-400">(Shift${
+            topShifts.length === 1 ? "" : "s"
+          }: ${topShifts
+          .map((r) => r.shift)
+          .join(", ")} • Top Score: ${bestScore.toFixed(1)})</span>
+        `;
+
+        // Show ALL 26 results
+        results.forEach((r, i) => {
+          const isBest = r.score > bestScore * 0.8;
+          const item = document.createElement("div");
+          item.className = `result-item ${
+            isBest
+              ? "ring-1 ring-emerald-500/30"
+              : "opacity-80 hover:opacity-100"
+          }`;
+          item.style.animation = `fadeIn ${0.05 * (i + 1)}s ease-out`;
+          item.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+              <div class="shift-pill">
+                Decrypt shift: ${r.shift} ${isBest ? "✨" : ""}
+              </div>
+              <div class="text-xs font-mono bg-gray-800/50 px-2.5 py-1 rounded-full">
+                Inverse to recover this → <span class="font-bold">${
+                  (26 - r.shift) % 26
+                }</span>
+              </div>
+            </div>
+            <p class="text-gray-100 mb-3 leading-relaxed break-words">${
+              r.text
+            }</p>
+            <div class="flex justify-between items-center pt-2 border-t border-gray-800/50">
+              <div class="text-xs text-gray-500">${new Date().toLocaleTimeString()}</div>
+              <button class="copy-btn" data-text="${r.text.replace(
+                /"/g,
+                "&quot;"
+              )}">
+                <i class="far fa-copy"></i> Copy
+              </button>
+            </div>
+          `;
+          $list.appendChild(item);
+        });
+      }
+
+      function handleCrack() {
+        const text = $cipher.value || "";
+        const keep = $keepCase.checked;
+        if (!text.trim()) {
+          $summary.textContent = "Please enter some cipher text.";
+          $list.innerHTML = "";
+          return;
+        }
+        const results = crackAll(text, keep);
+        render(results);
+      }
+
+      // // Manual apply shift (deterministic)
+      // $applyShift.addEventListener("click", () => {
+      //   const k = parseInt($manualShift.value, 10);
+      //   if (Number.isNaN(k) || k < 0 || k > 25) {
+      //     alert("Enter a shift between 0 and 25");
+      //     return;
+      //   }
+      //   const keep = $keepCase.checked;
+      //   const out = decryptCaesar($cipher.value || "", k, keep);
+      //   $list.innerHTML = "";
+      //   $summary.textContent = `Manual decrypt shift: ${k} (inverse ${(26 - k) % 26})`;
+      //   const item = document.createElement("div");
+      //   item.className = "result-item ring-1 ring-emerald-500/30";
+      //   item.innerHTML = `
+      //     <div class="flex justify-between items-center mb-2">
+      //       <div class="shift-pill">Decrypt shift: ${k}</div>
+      //       <div class="text-xs font-mono bg-gray-800/50 px-2.5 py-1 rounded-full">
+      //         Inverse: ${(26 - k) % 26}
+      //       </div>
+      //     </div>
+      //     <p class="text-gray-100 mb-3 leading-relaxed break-words">${out}</p>
+      //     <div class="flex justify-between items-center pt-2 border-t border-gray-800/50">
+      //       <div class="text-xs text-gray-500">${new Date().toLocaleTimeString()}</div>
+      //       <button class="copy-btn" data-text="${out.replace(/"/g, '&quot;')}">
+      //         <i class="far fa-copy"></i> Copy
+      //       </button>
+      //     </div>
+      //   `;
+      //   $list.appendChild(item);
+      // });
+
+      const SAMPLE = "GUR DHVPX OEBJA SBK WHZCF BIRE GUR YNML QBT";
+
+      $crack.addEventListener("click", handleCrack);
+      $sample.addEventListener("click", () => {
+        $cipher.value = SAMPLE;
+        handleCrack();
+      });
+      $clear.addEventListener("click", () => {
+        $cipher.value = "";
+        $list.innerHTML = "";
+        $summary.textContent = "Cleared. Enter text and crack!";
+      });
+
+      let t;
+      $cipher.addEventListener("input", () => {
+        clearTimeout(t);
+        t = setTimeout(handleCrack, 300);
+      });
+      $keepCase.addEventListener("change", handleCrack);
+
+      // Copy buttons (event delegation)
+      document.addEventListener("click", function (e) {
+        if (e.target.closest(".copy-btn")) {
+          const button = e.target.closest(".copy-btn");
+          const textToCopy = button
+            .getAttribute("data-text")
+            .replace(/&quot;/g, '"');
+          navigator.clipboard
+            .writeText(textToCopy)
+            .then(() => {
+              const originalText = button.innerHTML;
+              button.innerHTML = '<i class="fas fa-check"></i> Copied!';
+              setTimeout(() => {
+                button.innerHTML = originalText;
+              }, 2000);
+            })
+            .catch((err) => {
+              console.error("Failed to copy text: ", err);
+              button.innerHTML = '<i class="fas fa-times"></i> Failed';
+            });
+        }
+      });
+    </script>
+  </body>
+</html>
